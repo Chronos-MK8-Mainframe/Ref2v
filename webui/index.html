@@ -393,7 +393,7 @@
     <header class="topbar">
       <div>
         <h1 class="brand-title">Ref2v Studio &mdash; MiniMax-H3</h1>
-        <p class="brand-sub">RTX 4050 6 GB Tuned (`W4A8` + `FP8 Attn` + `Spark 15%` + `Spectral`) &bull; 10.1 s 768p in ~6&ndash;7 min</p>
+        <p class="brand-sub">RTX 4050 6 GB Tuned (`W4A4` + `FP8 Attn` + `W4A4 VAE` + `Aggressive Spectral`) &bull; 10.1 s 768p in ~2.5&ndash;3.5 min</p>
       </div>
       <div class="status-bar">
         <span id="server-pill" class="status-pill" data-state="loading" role="status" aria-live="polite">
@@ -478,11 +478,11 @@
               <div class="radio-group">
                 <label class="radio-option" for="steps-4">
                   <input id="steps-4" type="radio" name="steps" value="4" checked>
-                  <span>4 steps (Fast ~6&ndash;7m)</span>
+                  <span>4 steps (Turbo ~2.5&ndash;3.5m)</span>
                 </label>
                 <label class="radio-option" for="steps-6">
                   <input id="steps-6" type="radio" name="steps" value="6">
-                  <span>6 steps (Quality ~8m+)</span>
+                  <span>6 steps (Quality ~4&ndash;5m)</span>
                 </label>
               </div>
             </fieldset>
@@ -511,7 +511,7 @@
             <div class="radio-group">
               <label class="checkbox-option" for="spectral-on">
                 <input id="spectral-on" type="checkbox" name="spectral" value="on" checked>
-                <span>Spectral Tracing (~22% faster DiT)</span>
+                <span>Spectral Tracing (~49% faster DiT)</span>
               </label>
               <label class="checkbox-option" for="pcrg-on">
                 <input id="pcrg-on" type="checkbox" name="ref_tokens" value="pcrg" checked>

@@ -184,6 +184,15 @@ def api_generate():
     ref_tokens = (request.form.get("ref_tokens") or "pcrg").strip()
     refmod = (request.form.get("refmod") or "").strip()
 
+    if spectral.lower() in {"off", "false", "0"}:
+        spectral_val: bool | str = False
+    elif spectral.startswith("fixed:"):
+        spectral_val = spectral
+    elif steps <= 4:
+        spectral_val = "fixed:0.50@0,0.60@1,0.75@2"
+    else:
+        spectral_val = True
+
     payload: dict = {
         "prompt": prompt,
         "size": size,
@@ -191,7 +200,7 @@ def api_generate():
         "steps": steps,
         "seed": seed,
         "audio": audio_mode,
-        "spectral": spectral == "on",
+        "spectral": spectral_val,
         "ref_tokens": ref_tokens,
     }
     if refs:

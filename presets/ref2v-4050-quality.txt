@@ -5,7 +5,7 @@ quant=dit=w4a8
 quant=text=w4a8
 quant=attn=fp8
 quant=vae-video-enc=int8
-quant=vae-video-dec=fp16
+quant=vae-video-dec=int8
 vram-budget=4800mb
 sampler=euler
 steps=6
