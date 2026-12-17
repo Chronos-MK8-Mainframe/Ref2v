@@ -1,0 +1,44 @@
+# Model weights & archives (never commit large checkpoints)
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx
+*.gguf
+*.tar.gz
+*.zip
+*.7z
+
+# Model subdirectories
+diffusion_models/
+text_encoders/
+vae/
+loras/
+refmods/
+plato_keys/
+model_patches/
+
+# Generated outputs & media
+outputs/
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Python / OS / Spill
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.spill
+.DS_Store
+Thumbs.db

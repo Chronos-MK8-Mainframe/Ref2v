@@ -1,0 +1,19 @@
+# Higher-quality 6-step Ref2VA preset for RTX 4050 Laptop (6 GB VRAM, sm_89) + 16 GB RAM
+checkpoint=minimax-h3-ref2va-int4.safetensors
+lora=minimax_h3_turbo_v4_step600_ema.safetensors:1.0:branch
+quant=dit=w4a8
+quant=text=w4a8
+quant=attn=fp8
+quant=vae-video-enc=int8
+quant=vae-video-dec=fp16
+vram-budget=4800mb
+sampler=euler
+steps=6
+shift=12/3
+cfg=1.0
+spark=on
+spark-topk=0.20
+spark-warmup=0.20
+spectral=on
+ref-tokens=pcrg
+megapixels=0.94

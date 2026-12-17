@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Ref2v Studio — MiniMax-H3 (RTX 4050 Optimized)</title>
+  <style>
+    :root {
+      --bg-light: #f5f6f8;
+      --bg-dark: #0f1115;
+      --surface-light: #ffffff;
+      --surface-dark: #181c23;
+      --surface-alt-light: #eef1f5;
+      --surface-alt-dark: #212731;
+      --border-light: #cfd6e0;
+      --border-dark: #323b4a;
+      --text-light: #161a22;
+      --text-dark: #eef2f8;
+      --muted-light: #525d6d;
+      --muted-dark: #9aa6b8;
+      --brand-light: #1d5bd6;
+      --brand-dark: #63a4ff;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #081529;
+      --danger-light: #b42318;
+      --danger-dark: #f97066;
+      --ok-light: #157f3d;
+      --ok-dark: #4ade80;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --danger: var(--danger-light);
+      --ok: var(--ok-light);
+      --scrollbar-track: #e6e9ef;
+      --scrollbar-thumb: #6b7280;
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --danger: var(--danger-dark);
+        --ok: var(--ok-dark);
+        --scrollbar-track: #181c23;
+        --scrollbar-thumb: #596579;
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --scrollbar-track: light-dark(#e6e9ef, #181c23);
+        --scrollbar-thumb: light-dark(#6b7280, #596579);
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+      ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      accent-color: var(--brand);
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 0.15rem 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill[data-state="ready"] .status-dot { background: var(--ok); }
+    .status-pill[data-state="loading"] .status-dot { background: var(--brand); }
+    .status-pill[data-state="error"] .status-dot { background: var(--danger); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card h2 {
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-block-end: 1.15rem;
+    }
+
+    .field label,
+    fieldset legend {
+      font-weight: 600;
+      font-size: 0.925rem;
+    }
+
+    .hint {
+      font-size: 0.825rem;
+      color: var(--muted);
+    }
+
+    .field-error {
+      font-size: 0.85rem;
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    textarea,
+    select,
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      min-height: 44px;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    textarea:user-invalid,
+    input:user-invalid,
+    select:user-invalid,
+    [aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin: 0 0 1.15rem;
+    }
+
+    fieldset legend {
+      padding: 0 0.35rem;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 0.25rem;
+    }
+
+    .radio-option,
+    .checkbox-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+
+    button {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: var(--brand);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .progress-box {
+      display: grid;
+      gap: 0.5rem;
+      padding: 0.9rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      accent-color: var(--brand);
+    }
+
+    @supports not (accent-color: auto) {
+      progress {
+        -webkit-appearance: none;
+        appearance: none;
+        border: none;
+        background: var(--border);
+      }
+      progress::-webkit-progress-bar { background: var(--border); border-radius: 999px; }
+      progress::-webkit-progress-value { background: var(--brand); border-radius: 999px; }
+      progress::-moz-progress-bar { background: var(--brand); border-radius: 999px; }
+    }
+
+    video.player {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+
+    .outputs-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 0;
+      display: grid;
+      gap: 0.5rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .output-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+
+    .output-item button {
+      min-height: 36px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.85rem;
+    }
+
+    .error-banner {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">Ref2v Studio &mdash; MiniMax-H3</h1>
+        <p class="brand-sub">RTX 4050 6 GB Tuned (`W4A8` + `FP8 Attn` + `Spark 15%` + `Spectral`) &bull; 10.1 s 768p in ~6&ndash;7 min</p>
+      </div>
+      <div class="status-bar">
+        <span id="server-pill" class="status-pill" data-state="loading" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="server-text">Connecting to tela serve&hellip;</span>
+        </span>
+        <button id="free-vram-btn" type="button">Free VRAM</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="card" aria-labelledby="gen-heading">
+        <h2 id="gen-heading">Render Configuration</h2>
+        <form id="render-form" action="/api/generate" method="POST" enctype="multipart/form-data" novalidate>
+          <div id="form-error" class="error-banner" role="alert" hidden></div>
+
+          <div class="field">
+            <label for="prompt">Prompt <span aria-hidden="true">*</span></label>
+            <textarea id="prompt" name="prompt" required aria-describedby="prompt-help prompt-err"
+              placeholder="Describe the scene, subject (<Picture 1>), motion (<Video 1>), and soundscape..."></textarea>
+            <span id="prompt-err" class="field-error" hidden></span>
+            <div class="actions-row">
+              <span id="prompt-help" class="hint">For Ref2VA swaps or speech, use the 6-section template.</span>
+              <button id="insert-template-btn" type="button">Insert 6-section template</button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="ref-images">Reference image(s) (optional)</label>
+              <input id="ref-images" name="ref_images" type="file" accept="image/*" multiple aria-describedby="ref-img-help">
+              <span id="ref-img-help" class="hint">Maps to &lt;Picture 1..N&gt; (auto-scaled to 0.92 MP).</span>
+            </div>
+            <div class="field">
+              <label for="guide-video">Guide video (optional)</label>
+              <input id="guide-video" name="guide_video" type="file" accept="video/*" aria-describedby="guide-help">
+              <span id="guide-help" class="hint">Maps to &lt;Video 1&gt; + &lt;Audio 1&gt; (0.23 MP).</span>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="refmod">Pre-encoded RefMod (optional)</label>
+              <select id="refmod" name="refmod">
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="size">Output resolution</label>
+              <select id="size" name="size">
+                <option value="1280x768" selected>1280 &times; 768 (768p Landscape)</option>
+                <option value="768x1280">768 &times; 1280 (768p Vertical)</option>
+                <option value="1280x704">1280 &times; 704 (16:9 0.92 MP Fast)</option>
+                <option value="736x1312">736 &times; 1312 (9:16 0.92 MP)</option>
+                <option value="1024x768">1024 &times; 768 (4:3 768p)</option>
+                <option value="768x768">768 &times; 768 (1:1 Square)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="frames">Duration (24 fps, 17k+5 grid)</label>
+              <select id="frames" name="frames">
+                <option value="243" selected>243 frames (10.1 s &mdash; ~6&ndash;7 min)</option>
+                <option value="192">192 frames (8.0 s)</option>
+                <option value="124">124 frames (5.2 s)</option>
+                <option value="73">73 frames (3.0 s)</option>
+                <option value="22">22 frames (0.9 s quick test)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="seed">Seed (-1 = random)</label>
+              <input id="seed" name="seed" type="text" inputmode="numeric" value="-1" pattern="-?\d+" required aria-describedby="seed-err">
+              <span id="seed-err" class="field-error" hidden></span>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <fieldset>
+              <legend>Steps preset</legend>
+              <div class="radio-group">
+                <label class="radio-option" for="steps-4">
+                  <input id="steps-4" type="radio" name="steps" value="4" checked>
+                  <span>4 steps (Fast ~6&ndash;7m)</span>
+                </label>
+                <label class="radio-option" for="steps-6">
+                  <input id="steps-6" type="radio" name="steps" value="6">
+                  <span>6 steps (Quality ~8m+)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Audio mode</legend>
+              <div class="radio-group">
+                <label class="radio-option" for="audio-gen">
+                  <input id="audio-gen" type="radio" name="audio" value="generate" checked>
+                  <span>Generate</span>
+                </label>
+                <label class="radio-option" for="audio-forced">
+                  <input id="audio-forced" type="radio" name="audio" value="forced">
+                  <span>Copy guide</span>
+                </label>
+                <label class="radio-option" for="audio-none">
+                  <input id="audio-none" type="radio" name="audio" value="none">
+                  <span>Mute</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <fieldset>
+            <legend>Speed optimizations</legend>
+            <div class="radio-group">
+              <label class="checkbox-option" for="spectral-on">
+                <input id="spectral-on" type="checkbox" name="spectral" value="on" checked>
+                <span>Spectral Tracing (~22% faster DiT)</span>
+              </label>
+              <label class="checkbox-option" for="pcrg-on">
+                <input id="pcrg-on" type="checkbox" name="ref_tokens" value="pcrg" checked>
+                <span>PCRG Ref Token Pruning (70% guide drop)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions-row">
+            <span class="hint">Ctrl+Enter submits from the prompt box.</span>
+            <button id="submit-btn" type="submit" class="primary">Generate Video</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="out-heading">
+        <h2 id="out-heading">Render Output &amp; Library</h2>
+
+        <div class="progress-box" role="status" aria-live="polite">
+          <div class="meta-row">
+            <strong id="job-status-label">Idle</strong>
+            <span id="job-elapsed">0.0 s</span>
+          </div>
+          <progress id="job-progress" max="100" value="0">0%</progress>
+          <span id="job-detail" class="hint">Ready to submit a job.</span>
+        </div>
+
+        <video id="video-player" class="player" controls playsinline></video>
+        <div class="actions-row" style="margin-top: 0.75rem;">
+          <span id="active-file-label" class="hint">No video selected</span>
+          <a id="download-link" href="#" download hidden>Download MP4</a>
+        </div>
+
+        <h3 style="margin: 1.25rem 0 0.25rem; font-size: 0.95rem;">Saved in outputs/</h3>
+        <ul id="outputs-list" class="outputs-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SIX_SECTION_TEMPLATE = `subject_definitions:
+<Subject 1>: The person from <Picture 1>, keeping their exact face, eyes, hair, and outfit.
+
+summary:
+[reference generation] Natural handheld shot of <Subject 1> moving smoothly in soft daylight.
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): face, identity, natural skin texture, and clothing fully_preserved from <Picture 1>.
+
+detailed_description:
+[Shot 1] Live-action medium shot in flat overcast daylight with deep camera focus and slight natural handheld drift. <Subject 1> turns gently toward the camera, shifts posture naturally, and speaks: <d>[English] Hello, this is a test render.</d>
+
+overall_soundscape: Quiet ambient room tone and natural voice proximity.
+
+non_diegetic_music: N/A`;
+
+    const form = document.getElementById("render-form");
+    const promptInput = document.getElementById("prompt");
+    const promptErr = document.getElementById("prompt-err");
+    const seedInput = document.getElementById("seed");
+    const seedErr = document.getElementById("seed-err");
+    const formError = document.getElementById("form-error");
+    const submitBtn = document.getElementById("submit-btn");
+    const insertTemplateBtn = document.getElementById("insert-template-btn");
+    const freeVramBtn = document.getElementById("free-vram-btn");
+    const serverPill = document.getElementById("server-pill");
+    const serverText = document.getElementById("server-text");
+    const jobStatusLabel = document.getElementById("job-status-label");
+    const jobElapsed = document.getElementById("job-elapsed");
+    const jobProgress = document.getElementById("job-progress");
+    const jobDetail = document.getElementById("job-detail");
+    const videoPlayer = document.getElementById("video-player");
+    const activeFileLabel = document.getElementById("active-file-label");
+    const downloadLink = document.getElementById("download-link");
+    const outputsList = document.getElementById("outputs-list");
+    const refmodSelect = document.getElementById("refmod");
+    const guideInput = document.getElementById("guide-video");
+
+    let activePollTimer = null;
+
+    function validatePrompt() {
+      const ok = promptInput.value.trim().length > 0;
+      promptInput.setAttribute("aria-invalid", String(!ok));
+      promptErr.textContent = ok ? "" : "Please enter a prompt before generating.";
+      promptErr.hidden = ok;
+      return ok;
+    }
+
+    function validateSeed() {
+      const ok = /^-?\d+$/.test(seedInput.value.trim());
+      seedInput.setAttribute("aria-invalid", String(!ok));
+      seedErr.textContent = ok ? "" : "Seed must be an integer (use -1 for random).";
+      seedErr.hidden = ok;
+      return ok;
+    }
+
+    promptInput.addEventListener("blur", () => { if (promptInput.value.length > 0) validatePrompt(); });
+    promptInput.addEventListener("input", () => {
+      if (promptInput.getAttribute("aria-invalid") === "true" && promptInput.value.trim().length > 0) validatePrompt();
+    });
+    seedInput.addEventListener("blur", validateSeed);
+    seedInput.addEventListener("input", () => {
+      if (seedInput.getAttribute("aria-invalid") === "true") validateSeed();
+    });
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    guideInput.addEventListener("change", () => {
+      if (guideInput.files && guideInput.files.length > 0) {
+        document.getElementById("audio-forced").checked = true;
+      }
+    });
+
+    insertTemplateBtn.addEventListener("click", () => {
+      promptInput.value = SIX_SECTION_TEMPLATE;
+      validatePrompt();
+      promptInput.focus();
+    });
+
+    function playVideo(url, label) {
+      videoPlayer.src = url;
+      videoPlayer.load();
+      activeFileLabel.textContent = label;
+      downloadLink.href = url;
+      downloadLink.download = label;
+      downloadLink.hidden = false;
+    }
+
+    function renderOutputs(items) {
+      outputsList.textContent = "";
+      if (!items || items.length === 0) {
+        const li = document.createElement("li");
+        li.className = "output-item";
+        li.textContent = "No saved MP4 outputs yet.";
+        outputsList.appendChild(li);
+        return;
+      }
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.className = "output-item";
+        const info = document.createElement("span");
+        info.textContent = `${item.name} (${item.size_mb} MB)`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Play";
+        btn.addEventListener("click", () => playVideo(item.url, item.name));
+        li.append(info, btn);
+        outputsList.appendChild(li);
+      }
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        if (!data.tela_up) {
+          serverPill.dataset.state = "loading";
+          serverText.textContent = "Starting tela serve…";
+        } else if (!data.ready) {
+          serverPill.dataset.state = "loading";
+          serverText.textContent = "Loading models into memory…";
+        } else {
+          const vram = data.health && data.health.vram_free_mb ? ` | ${data.health.vram_free_mb} MiB VRAM free` : "";
+          serverPill.dataset.state = "ready";
+          serverText.textContent = `Ready${vram}`;
+        }
+        renderOutputs(data.outputs);
+      } catch {
+        serverPill.dataset.state = "error";
+        serverText.textContent = "WebUI offline";
+      }
+    }
+
+    async function loadRefmods() {
+      try {
+        const res = await fetch("/api/refmods");
+        if (!res.ok) return;
+        const data = await res.json();
+        for (const item of (data.data || [])) {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = item.id;
+          refmodSelect.appendChild(opt);
+        }
+      } catch { /* ignore */ }
+    }
+
+    freeVramBtn.addEventListener("click", async () => {
+      freeVramBtn.disabled = true;
+      try {
+        await fetch("/api/free", { method: "POST" });
+        await refreshHealth();
+      } finally {
+        freeVramBtn.disabled = false;
+      }
+    });
+
+    async function pollJob(jobId) {
+      if (activePollTimer) clearTimeout(activePollTimer);
+      try {
+        const res = await fetch(`/api/videos/${encodeURIComponent(jobId)}`);
+        const data = await res.json();
+        const pct = Number(data.progress || 0);
+        jobProgress.value = pct;
+        jobProgress.textContent = `${pct}%`;
+        if (typeof data.elapsed_s === "number") {
+          jobElapsed.textContent = `${data.elapsed_s.toFixed(1)} s`;
+        }
+        if (data.status === "completed") {
+          jobStatusLabel.textContent = "Completed";
+          jobProgress.value = 100;
+          jobDetail.textContent = data.saved_file ? `Saved to outputs/${data.saved_file}` : `Completed (${jobId})`;
+          submitBtn.disabled = false;
+          if (data.output_url) {
+            playVideo(data.output_url, data.saved_file || `${jobId}.mp4`);
+          }
+          await refreshHealth();
+          return;
+        }
+        if (data.status === "failed") {
+          jobStatusLabel.textContent = "Failed";
+          jobDetail.textContent = (data.error && data.error.message) || "Video generation failed.";
+          submitBtn.disabled = false;
+          return;
+        }
+        jobStatusLabel.textContent = data.status === "in_progress" ? `Rendering (${pct}%)` : "Queued";
+        jobDetail.textContent = `Job ${jobId} running on RTX 4050…`;
+        activePollTimer = setTimeout(() => pollJob(jobId), 1500);
+      } catch {
+        activePollTimer = setTimeout(() => pollJob(jobId), 2500);
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
+      const pOk = validatePrompt();
+      const sOk = validateSeed();
+      if (!pOk) { promptInput.focus(); return; }
+      if (!sOk) { seedInput.focus(); return; }
+
+      submitBtn.disabled = true;
+      jobStatusLabel.textContent = "Submitting…";
+      jobProgress.value = 0;
+      jobElapsed.textContent = "0.0 s";
+      jobDetail.textContent = "Uploading references and queuing job…";
+
+      const fd = new FormData(form);
+      if (!document.getElementById("spectral-on").checked) fd.set("spectral", "off");
+      if (!document.getElementById("pcrg-on").checked) fd.set("ref_tokens", "full");
+
+      try {
+        const res = await fetch("/api/generate", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          formError.textContent = (data.error && data.error.message) || "Failed to start render.";
+          formError.hidden = false;
+          submitBtn.disabled = false;
+          jobStatusLabel.textContent = "Error";
+          return;
+        }
+        jobStatusLabel.textContent = "Queued";
+        jobDetail.textContent = `Job ${data.id} accepted.`;
+        pollJob(data.id);
+      } catch (err) {
+        formError.textContent = `Request failed: ${err}`;
+        formError.hidden = false;
+        submitBtn.disabled = false;
+        jobStatusLabel.textContent = "Error";
+      }
+    });
+
+    refreshHealth();
+    loadRefmods();
+    setInterval(refreshHealth, 5000);
+  </script>
+</body>
+</html>
